@@ -1,0 +1,238 @@
+{
+  "name": "URL/RSS → AI Summary Digest → Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "d3f5c7d2-1111-4c11-8c11-111111111111",
+      "name": "Weekly Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Edit this list: URLs or RSS feed URLs you want summarized.\nreturn [\n  { json: { url: 'https://example.com/blog' } },\n  { json: { url: 'https://example.com/news' } }\n];"
+      },
+      "id": "d3f5c7d2-2222-4c22-8c22-222222222222",
+      "name": "Source URLs (edit me)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "d3f5c7d2-3333-4c33-8c33-333333333333",
+      "name": "Fetch URL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = String($json.data || $json.body || '').replace(/<script[\\s\\S]*?<\\/script>/gi,' ').replace(/<style[\\s\\S]*?<\\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').trim();\nreturn [{ json: { url: $('Source URLs (edit me)').item.json.url, text: html.slice(0, 12000) } }];"
+      },
+      "id": "d3f5c7d2-4444-4c44-8c44-444444444444",
+      "name": "Extract Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Summarize the content for a busy operator. Return ONLY valid JSON: {\"title\": string, \"bullets\": string[3-5], \"action\": string}. Keep it factual."
+            },
+            {
+              "content": "=URL: {{$json.url}}\n\nContent:\n{{$json.text}}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "d3f5c7d2-5555-4c55-8c55-555555555555",
+      "name": "Summarize (OpenAI)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1100,
+        300
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "__REPLACE__",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst lines = items.map((item, i) => {\n  const raw = item.json.message?.content ?? item.json.text ?? JSON.stringify(item.json);\n  let s; try { s = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { s = { title: 'Item', bullets: [String(raw).slice(0,180)], action: 'Review' }; }\n  const bullets = (s.bullets || []).map(b => `  - ${b}`).join('\\n');\n  return `*${i+1}. ${s.title}*\\n${bullets}\\n  Action: ${s.action}`;\n});\nreturn [{ json: { digest: lines.join('\\n\\n') } }];"
+      },
+      "id": "d3f5c7d2-6666-4c66-8c66-666666666666",
+      "name": "Build Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "__REPLACE_CHANNEL__",
+          "mode": "name"
+        },
+        "text": "=Weekly AI Digest\n\n{{$json.digest}}",
+        "otherOptions": {}
+      },
+      "id": "d3f5c7d2-7777-4c77-8c77-777777777777",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        300
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "__REPLACE__",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Weekly Schedule": {
+      "main": [
+        [
+          {
+            "node": "Source URLs (edit me)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Source URLs (edit me)": {
+      "main": [
+        [
+          {
+            "node": "Fetch URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch URL": {
+      "main": [
+        [
+          {
+            "node": "Extract Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text": {
+      "main": [
+        [
+          {
+            "node": "Summarize (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Build Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Digest": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "ai"
+    },
+    {
+      "name": "digest"
+    },
+    {
+      "name": "automation"
+    }
+  ]
+}
