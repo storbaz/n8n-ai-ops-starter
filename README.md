@@ -1,66 +1,57 @@
-# n8n AI Ops Starter Pack (5 workflows)
+# n8n AI Ops Starter Pack
 
-Five ready-to-import n8n workflows for common small-business ops. No SaaS, no monthly fee from this pack: you bring your own API keys (BYOK).
+Five n8n workflows for common small-business ops: email triage, lead qualification, follow-ups, and AI digests. **BYOK** — bring your own OpenAI key. No subscription, no SaaS.
 
-## What's included
+## What's in the full pack
 
-| File | What it does | Good for |
+| Workflow | What it does | |
 |---|---|---|
-| `workflows/01-ai-email-triage.json` | Reads unread Gmail, classifies with AI, marks spam, flags human-needed emails, or creates a draft reply | Support inbox triage |
-| `workflows/02-lead-qualify-to-sheet-slack.json` | Webhook receives a lead form, AI scores it (hot/warm/cold), appends to Google Sheets, notifies Slack | Lead qualification |
-| `workflows/03-url-digest-to-slack.json` | Weekly schedule fetches URLs, extracts text, summarizes with AI, posts a digest to Slack | Monitoring / research digest |
-| `workflows/04-contact-form-auto-reply.json` | Webhook receives a contact form, AI drafts an auto-reply, logs to Sheets, sends reply via Gmail | Contact form response |
-| `workflows/05-sheet-row-followup-draft.json` | New Google Sheets row triggers an AI-personalized follow-up draft in Gmail | Lead follow-up |
+| AI Email Triage & Draft Reply | Classifies unread Gmail, labels spam, flags messages that need a human, and drafts replies | 🔒 Full pack only |
+| Lead Form → AI Qualification → Sheet + Slack | Scores inbound leads (hot/warm/cold), logs them to Google Sheets, posts a Slack alert | 🔒 Full pack only |
+| URL/RSS → AI Summary Digest → Slack | Fetches URLs on a schedule, summarizes with AI, sends a weekly digest to Slack | ✅ Free in this repo |
+| Contact Form → AI Auto-Reply + Log to Sheets | Replies to contact-form submissions with an AI-drafted, friendly response and logs them | 🔒 Full pack only |
+| New Sheet Row → AI Personalized Follow-up Draft | Watches a leads sheet and drafts a personalized follow-up email for each new row | 🔒 Full pack only |
+
+## Try it free
+
+`workflows/03-url-digest-to-slack.json` in this repo is fully functional — import it into n8n and try it at no cost.
+
+## Get the full pack (all 5 workflows)
+
+👉 **https://payhip.com/b/gNX21** — $10, one-time payment, no subscription.
 
 ## Requirements
 
 - n8n (cloud or self-hosted)
 - OpenAI API key (or swap the OpenAI node for another LLM node)
-- Workflow-specific credentials:
-  - 01: Gmail OAuth2
-  - 02: Google Sheets OAuth2 + Slack
-  - 03: Slack (or replace the Slack node with Email/Telegram)
-  - 04: Google Sheets OAuth2 + Gmail OAuth2
-  - 05: Google Sheets Trigger OAuth2 + Gmail OAuth2
+- Credentials: Slack (needed for the free workflow); Gmail OAuth2, Google Sheets OAuth2/Trigger are needed for the other workflows in the full pack
 
 ## Import (2 minutes)
 
 1. In n8n, go to **Workflows → Import from File**.
-2. Select one of the JSON files from `workflows/`.
-3. Open the imported workflow and connect credentials (replace `__REPLACE__` placeholders).
-4. For workflow 02, set your Google Sheet ID and make sure the sheet has columns matching the fields (`name,email,company,message,source,score,tier,reason,next_action,summary,receivedAt`).
-5. For workflow 03, edit the **"Source URLs (edit me)"** Code node.
-6. For workflow 04, set your Sheet ID and make sure the sheet has columns (`name,email,message,subject,reply,internal_note,should_notify,receivedAt`).
-7. For workflow 05, set your Sheet ID/tab and make sure rows include at least `email` (and ideally `name`).
-8. Run once manually, then activate.
+2. Select `workflows/03-url-digest-to-slack.json`.
+3. Open the imported workflow and connect your Slack credentials (replace `__REPLACE__` placeholders).
+4. Edit the **"Source URLs (edit me)"** Code node with your own URLs.
+5. Run once manually, then activate.
 
 ## Customization
 
 - **Change model:** edit the OpenAI node (`gpt-4o-mini` by default for low cost).
 - **Change destination:** replace Slack with Email, Telegram, Discord, Notion, Airtable, etc.
-- **Change prompt:** the system message in each OpenAI node controls classification/format.
-- **Use Gemini/Claude instead of OpenAI:** replace the OpenAI node with the corresponding n8n AI/LLM node and keep the same prompt + JSON output contract. The Code nodes after the AI step already parse JSON defensively.
-
-## Troubleshooting
-
-- **No output / bad JSON:** open the AI node execution and confirm it returned JSON; lower temperature or keep `jsonOutput` enabled.
-- **Webhook not receiving data:** use the test webhook URL in n8n, then switch to production URL when activating.
-- **Gmail/Sheets auth errors:** reconnect credentials and confirm the selected Google account has access.
-- **Wrong sheet columns:** column names must match the mapped fields (or change mapping to manual).
-- **Duplicate runs:** keep polling/trigger intervals sensible and test with one sample row/email first.
+- **Change prompt:** the system message in the OpenAI node controls the summary format.
+- **No OpenAI:** swap the OpenAI node for the n8n AI Agent / Anthropic / Gemini node; keep the same JSON output contract.
 
 ## Notes
 
-- Workflows are inactive by default (`active: false`).
+- The workflow is inactive by default (`active: false`).
 - Credentials are not included; you must connect your own.
-- Test with sample data before enabling triggers.
-- The AI output is parsed defensively; invalid JSON falls back to a safe default.
+- Test with sample data before enabling the trigger.
 
 ## Get it
 
-- Payhip: https://payhip.com/b/gNX21
-- GitHub: https://github.com/storbaz/n8n-ai-ops-starter
+- Full pack (3 workflows) on Payhip: https://payhip.com/b/gNX21
+- Free preview workflow: this repo
 
 ## License
 
-You may use and modify these workflows in your own projects and client work. Do not resell this pack as-is.
+You may use and modify the free workflow in this repo in your own projects and client work. The full pack (Payhip) has its own license — do not resell it as-is.
