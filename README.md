@@ -42,6 +42,12 @@ Three ready-to-import n8n workflows for common small-business ops. No SaaS, no m
 - Test with sample data before enabling triggers.
 - The AI output is parsed defensively; invalid JSON falls back to a safe default.
 
+
+## Get it
+
+- Payhip: https://payhip.com/b/gNX21
+- GitHub: https://github.com/storbaz/n8n-ai-ops-starter
+
 ## License
 
 You may use and modify these workflows in your own projects and client work. Do not resell this pack as-is.
