@@ -36,7 +36,7 @@ Five n8n workflows for common small-business ops: email triage, lead qualificati
 
 ## Customization
 
-- **Change model:** edit the OpenAI node (`gpt-4o-mini` by default for low cost).
+- **Change model:** edit the OpenAI node (`gpt-6-luna` by default for low cost; keep the temperature option unset, this model rejects it).
 - **Change destination:** replace Slack with Email, Telegram, Discord, Notion, Airtable, etc.
 - **Change prompt:** the system message in the OpenAI node controls the summary format.
 - **No OpenAI:** swap the OpenAI node for the n8n AI Agent / Anthropic / Gemini node; keep the same JSON output contract.
@@ -49,7 +49,7 @@ Five n8n workflows for common small-business ops: email triage, lead qualificati
 
 ## Get it
 
-- Full pack (3 workflows) on Payhip: https://payhip.com/b/gNX21
+- Full pack (5 workflows) on Payhip: https://payhip.com/b/gNX21
 - Free preview workflow: this repo
 
 ## License

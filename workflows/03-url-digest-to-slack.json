@@ -75,9 +75,9 @@
       "parameters": {
         "modelId": {
           "__rl": true,
-          "value": "gpt-4o-mini",
+          "value": "gpt-6-luna",
           "mode": "list",
-          "cachedResultName": "gpt-4o-mini"
+          "cachedResultName": "gpt-6-luna"
         },
         "messages": {
           "values": [
@@ -90,9 +90,7 @@
           ]
         },
         "jsonOutput": true,
-        "options": {
-          "temperature": 0.2
-        }
+        "options": {}
       },
       "id": "d3f5c7d2-5555-4c55-8c55-555555555555",
       "name": "Summarize (OpenAI)",
